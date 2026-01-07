@@ -1,0 +1,37 @@
+# Cursor Agent Prompts
+
+AI prompts for automated code validation and fixing.
+
+## Prompts
+
+- **`validate-code.md`** - Validates code against `.cursor/RULES.md`
+  - Checks for inline styles, hardcoded values, naming violations, etc.
+  - Generates report in `.cursor/results/[timestamp]-validation.md`
+
+- **`fix-violations.md`** - Automatically fixes code violations
+  - Reads latest validation report
+  - Applies fixes following `.cursor/RULES.md` standards
+  - Generates summary in `.cursor/results/[timestamp]-fix.md`
+
+## Usage
+
+```bash
+# Validate code
+bun run cursor:validate
+
+# Auto-fix violations
+bun run cursor:validate:fix
+
+# Complete workflow
+bun run cursor:validate && bun run cursor:validate:fix && bun run validate
+```
+
+## Context
+
+Both prompts automatically read:
+- `.cursor/RULES.md` - Code standards
+- `src/styles/theme.css.ts` - Design tokens
+- `src/styles/sprinkles.css.ts` - Utility system
+- Latest validation report (for fix prompt)
+
+Results saved to `.cursor/results/` (git-ignored).

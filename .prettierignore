@@ -1,0 +1,31 @@
+# Dependencies
+node_modules
+bun.lockb
+
+# Build outputs
+dist
+build
+.output
+.vercel
+.netlify
+
+# Cache
+.cache
+.turbo
+*.tsbuildinfo
+
+# Environment files
+.env
+.env*.local
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea
+
+# Misc
+coverage
+*.log
+.DS_Store
+
