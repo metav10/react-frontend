@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Pre-commit validation started..."
+echo ""
+
+# Run lint-staged (ESLint + Prettier)
+echo "📝 Running ESLint and Prettier..."
+bun run lint-staged
+LINT_EXIT=$?
+
+# Run .cursor custom validation
+echo "🔍 Running custom validation..."
+node .cursor/validate-rules.js
+VALIDATION_EXIT=$?
+
+# Run cursor:validate for AI-powered deep validation
+echo "🤖 Running AI validation (cursor:validate)..."
+bun run cursor:validate
+CURSOR_EXIT=$?
+
+# Check if any validation failed
+if [ $LINT_EXIT -ne 0 ] || [ $VALIDATION_EXIT -ne 0 ] || [ $CURSOR_EXIT -ne 0 ]; then
+  echo ""
+  echo "❌ Pre-commit validation failed"
+  echo ""
+  echo "💡 Quick fixes available:"
+  echo "   bun run lint:fix              # Auto-fix ESLint errors"
+  echo "   bun run format                # Format code with Prettier"
+  echo "   bun run cursor:validate:fix   # AI-powered auto-fix"
+  echo ""
+  echo "📖 See .cursor/RULES.md for code standards"
+  echo "📊 Check latest report: .cursor/results/*-validation.md"
+  echo ""
+  
+  exit 1
+fi
+
+echo ""
+echo "✅ All pre-commit checks passed!"
