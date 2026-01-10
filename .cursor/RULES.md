@@ -193,20 +193,25 @@ export type { ComponentProps }
 // 1. React imports
 import { useState } from 'react'
 
-// 2. External libraries (node_modules)
+// 2. External libraries - UI components & routing (via centralized file)
+import { Link, DialogRoot } from '@/lib/external-components'
+
+// 3. External libraries - other packages (node_modules)
 import { useQuery } from '@tanstack/react-query'
 
-// 3. Internal aliases (@/...)
+// 4. Internal aliases (@/...)
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 
-// 4. Relative imports (./..., ../...)
+// 5. Relative imports (./..., ../...)
 import { helper } from './utils'
 import { config } from '../config'
 
-// 5. Style imports (LAST)
+// 6. Style imports (ALWAYS LAST)
 import * as styles from './Component.css'
 ```
+
+**IMPORTANT**: Always import external UI components and routing from `@/lib/external-components`, not directly from npm packages.
 
 ### Export Rules
 
@@ -218,15 +223,49 @@ import * as styles from './Component.css'
 ### Path Aliases
 
 - ✅ **Always use `@/` alias** for internal imports
+- ✅ **Always import external components from `@/lib/external-components`**
 - ❌ Don't use relative paths for cross-directory imports
+- ❌ Don't import UI components directly from npm packages
 
 ```typescript
-// ✅ Good
+// ✅ Good - Internal imports with alias
 import { Button } from '@/components/ui/Button'
 
-// ❌ Bad
+// ✅ Good - External components via centralized file
+import { Link, DialogRoot } from '@/lib/external-components'
+
+// ❌ Bad - Relative paths
 import { Button } from '../../../components/ui/Button'
+
+// ❌ Bad - Direct external imports (bypass centralized file)
+import { Link } from 'react-router-dom'
+import * as Dialog from '@base-ui-components/react/Dialog'
 ```
+
+### Centralized External Components
+
+**All external UI components and routing must be imported from `@/lib/external-components`.**
+
+**Location:** `src/lib/external-components.ts`
+
+**Purpose:**
+
+- Single source of truth for external dependencies
+- Easy library replacement (edit one file to swap libraries)
+- Consistent APIs across the codebase
+- Better tree-shaking and bundle optimization
+
+**Examples of what's centralized:**
+
+- React Router components (Link, Route, Routes, BrowserRouter, useNavigate, etc.)
+- Base UI primitives (Dialog, Popover, Tooltip, etc.)
+- Icons (from @radix-ui/react-icons)
+
+**When to add to centralized file:**
+
+- Adding a new external UI library
+- Adding routing utilities
+- Adding commonly-used external components
 
 ---
 
@@ -282,20 +321,22 @@ const data: any = await fetchUser()
 
 ### Routing with PATHS Constant
 
-**Always use the centralized PATHS constant for routes:**
+**Always use the centralized PATHS constant for routes and import routing components from the centralized file:**
 
 ```typescript
-// ❌ Bad - Hardcoded paths (typos, hard to refactor)
+// ❌ Bad - Hardcoded paths and direct imports
+import { Link } from 'react-router-dom'
 <Link to="/about">About</Link>
 <Route path="/about" element={<About />} />
-<navigate('/about')
+navigate('/about')
 
-// ✅ Good - Use PATHS constant
+// ✅ Good - Use PATHS constant and centralized imports
 import { PATHS } from '@/constants/paths'
+import { Link } from '@/lib/external-components'
 
 <Link to={PATHS.ABOUT}>About</Link>
 <Route path={PATHS.ABOUT} element={<About />} />
-<navigate(PATHS.ABOUT)
+navigate(PATHS.ABOUT)
 ```
 
 **Location:** `src/constants/paths.ts`

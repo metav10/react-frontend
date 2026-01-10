@@ -1,8 +1,7 @@
-import { Link } from 'react-router-dom'
-
 import { FeatureList } from '@/components/common'
 import { Button } from '@/components/ui'
 import { PATHS } from '@/constants/paths'
+import { Link } from '@/lib/external-components'
 
 import * as styles from './About.page.css'
 

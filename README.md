@@ -70,10 +70,20 @@ Understanding the tech stack helps you know what tools are at your disposal:
 - **React 19** - Latest React with modern features (no legacy patterns)
 - **TypeScript** (strict mode) - Type safety throughout, catching errors at compile time
 - **Vanilla Extract** - CSS-in-TypeScript with type-safe styles (not Tailwind)
-- **Radix UI** - Unstyled, accessible UI primitives that we style ourselves
+- **Base UI** - Headless, accessible UI primitives from MUI team (unstyled components)
+- **Lucide React** - Modern, tree-shakeable icon library (1000+ icons)
 - **React Router 7** - Modern routing with data loading
 - **Vite** - Lightning-fast build tool and dev server
 - **Bun** - Fast JavaScript runtime and package manager
+
+### Centralized External Components
+
+All external UI components and libraries are imported from a single file (`src/lib/external-components.ts`), making it easy to:
+
+- **Swap libraries** - Replace Base UI with another library by editing one file
+- **Maintain consistency** - Single source of truth for external dependencies
+- **Improve tree-shaking** - Better bundle optimization
+- **Simplify upgrades** - Update library versions in one place
 
 ### Why Vanilla Extract Instead of Tailwind?
 
@@ -90,6 +100,26 @@ You might notice we use Vanilla Extract instead of Tailwind CSS. This is intenti
 While we've chosen specific technologies for this project, **you're not locked into them**. The real value of this setup is the **structure, patterns, and validation system** - not the specific libraries.
 
 Want to swap Vanilla Extract for Tailwind? Replace Radix UI with Material-UI? Use a different state management library? **You can!**
+
+### Centralized External Components Pattern
+
+This project uses a **centralized import pattern** for all external libraries. Instead of importing directly from packages, you import from `@/lib/external-components`:
+
+```typescript
+// ❌ DON'T do this
+import { Link } from 'react-router-dom'
+import * as Dialog from '@base-ui-components/react/Dialog'
+
+// ✅ DO this
+import { Link, DialogRoot, DialogBackdrop } from '@/lib/external-components'
+```
+
+**Benefits:**
+
+- **Easy library swaps** - Change Base UI to another library by editing one file
+- **Consistent APIs** - Wrapper components maintain the same interface
+- **Better imports** - Clean, organized imports across the codebase
+- **Tree-shaking** - Re-exports enable better dead code elimination
 
 ### How to Safely Modify the Tech Stack
 
@@ -110,17 +140,19 @@ I want to modify the current project. Please:
    - File naming conventions
    - Colocated styles approach
    - Import/export patterns
+   - Centralized external components
    - Validation system
 
 3. Perform the following technology changes:
    - [List your changes, e.g., "Replace Vanilla Extract with Tailwind CSS"]
-   - [e.g., "Replace Radix UI with Material-UI"]
+   - [e.g., "Replace Base UI with Material-UI"]
    - [e.g., "Add Redux for state management"]
 
 4. Update the affected files while preserving:
    - Folder structure and naming conventions
    - Component organization patterns
    - Import order rules
+   - Centralized external components pattern
    - The validation system approach
 
 5. Update these core documentation files to reflect the changes:
@@ -128,6 +160,7 @@ I want to modify the current project. Please:
    - AI_README.md (styling patterns and templates)
    - .cursor/RULES.md (styling standards section)
    - .eslint/CUSTOM_RULES_SUMMARY.md (if ESLint rules need updates)
+   - src/lib/external-components.ts (update exports)
 
 6. Provide a migration guide for existing components.
 ```
@@ -159,16 +192,38 @@ Even when changing technologies, try to preserve these core principles:
 - ✅ **PATHS constant** - Centralized routes prevent typos
 - ✅ **Validation approach** - Pre-commit hooks and linting (adapt rules to your stack)
 
-### Example: Switching to Tailwind
+### Example: We Already Did This!
 
-If you wanted to switch from Vanilla Extract to Tailwind, you'd:
+This project originally used **Radix UI** and has been migrated to **Base UI** while preserving all patterns:
 
-1. Replace styling infrastructure (Vanilla Extract → Tailwind)
-2. Keep the component organization exactly the same
-3. Update the "no-inline-styles" rule to allow Tailwind classes
-4. Update the theme token rule to use Tailwind config
-5. Convert `.css.ts` files to Tailwind classes in components
-6. Update documentation to reflect Tailwind patterns
+**What Changed:**
+
+1. ✅ Replaced Radix UI packages with Base UI in `package.json`
+2. ✅ Created `src/lib/external-components.ts` for centralized imports
+3. ✅ Updated Dialog component to use Base UI primitives
+4. ✅ Changed all imports to use centralized file
+5. ✅ Updated documentation (this file!)
+
+**What Stayed the Same:**
+
+- ✅ Component organization (ui/common/features/layouts)
+- ✅ File naming conventions
+- ✅ Colocated styles approach
+- ✅ Dialog component's public API
+- ✅ All existing code that uses Dialog still works
+
+This is a perfect example of swapping technology while preserving architecture.
+
+### Example: Switching to Material UI
+
+If you wanted to switch from Base UI to Material UI, you'd:
+
+1. Update `src/lib/external-components.ts` to re-export Material UI components
+2. Update wrapper components in `src/components/ui/` to use Material UI primitives
+3. Keep the component organization exactly the same
+4. Keep the public APIs of your components unchanged
+5. Update styling to work with Material UI's approach
+6. Update documentation to reflect Material UI patterns
 
 The **structure** stays, the **implementation** changes.
 
@@ -350,16 +405,18 @@ export const PATHS = {
 
 ### Usage
 
-Always use the PATHS constant instead of hardcoded strings:
+Always use the PATHS constant instead of hardcoded strings, and import routing components from the centralized file:
 
 ```typescript
 // ❌ DON'T do this
+import { Link } from 'react-router-dom'
 <Link to="/about">About</Link>
 <Route path="/about" element={<About />} />
 navigate('/about')
 
 // ✅ DO this
 import { PATHS } from '@/constants/paths'
+import { Link } from '@/lib/external-components'
 
 <Link to={PATHS.ABOUT}>About</Link>
 <Route path={PATHS.ABOUT} element={<About />} />

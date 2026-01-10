@@ -1,8 +1,19 @@
 import { type JSX, type ReactNode } from 'react'
 
-import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Cross2Icon } from '@radix-ui/react-icons'
-
+import {
+  DialogBackdrop,
+  DialogClose as BaseDialogClose,
+  DialogDescription as BaseDialogDescription,
+  DialogPopup,
+  DialogRoot,
+  DialogTitle as BaseDialogTitle,
+  DialogTrigger as BaseDialogTrigger,
+  X,
+  type DialogBackdropProps,
+  type DialogDescriptionProps as BaseDialogDescriptionProps,
+  type DialogPopupProps,
+  type DialogTitleProps as BaseDialogTitleProps,
+} from '@/lib/external-components'
 import { cn } from '@/lib/utils'
 
 import {
@@ -13,20 +24,22 @@ import {
   dialogTitle,
 } from './Dialog.css'
 
-export const Dialog = DialogPrimitive.Root
-export const DialogTrigger = DialogPrimitive.Trigger
-export const DialogPortal = DialogPrimitive.Portal
-export const DialogClose = DialogPrimitive.Close
+// Re-export Base UI Dialog components with consistent naming
+export const Dialog = DialogRoot
+export const DialogTrigger = BaseDialogTrigger
+export const DialogClose = BaseDialogClose
 
-export type DialogOverlayProps = DialogPrimitive.DialogOverlayProps
+// Base UI uses Backdrop instead of Overlay, but we keep the same API
+export type DialogOverlayProps = DialogBackdropProps
 
 export const DialogOverlay = ({ className, ...props }: DialogOverlayProps): JSX.Element => (
-  <DialogPrimitive.Overlay className={cn(dialogOverlay, className)} {...props} />
+  <DialogBackdrop className={cn(dialogOverlay, className)} {...props} />
 )
 
 DialogOverlay.displayName = 'DialogOverlay'
 
-export type DialogContentProps = DialogPrimitive.DialogContentProps & {
+// Base UI uses Popup instead of Content, but we keep the same API
+export type DialogContentProps = DialogPopupProps & {
   children: ReactNode
   showClose?: boolean
 }
@@ -37,33 +50,33 @@ export const DialogContent = ({
   showClose = true,
   ...props
 }: DialogContentProps): JSX.Element => (
-  <DialogPortal>
+  <>
     <DialogOverlay />
-    <DialogPrimitive.Content className={cn(dialogContent, className)} {...props}>
+    <DialogPopup className={cn(dialogContent, className)} {...props}>
       {children}
       {showClose && (
-        <DialogPrimitive.Close className={dialogClose} aria-label="Close">
-          <Cross2Icon />
-        </DialogPrimitive.Close>
+        <BaseDialogClose className={dialogClose} aria-label="Close">
+          <X size={16} />
+        </BaseDialogClose>
       )}
-    </DialogPrimitive.Content>
-  </DialogPortal>
+    </DialogPopup>
+  </>
 )
 
 DialogContent.displayName = 'DialogContent'
 
-export type DialogTitleProps = DialogPrimitive.DialogTitleProps
+export type DialogTitleProps = BaseDialogTitleProps
 
 export const DialogTitle = ({ className, ...props }: DialogTitleProps): JSX.Element => (
-  <DialogPrimitive.Title className={cn(dialogTitle, className)} {...props} />
+  <BaseDialogTitle className={cn(dialogTitle, className)} {...props} />
 )
 
 DialogTitle.displayName = 'DialogTitle'
 
-export type DialogDescriptionProps = DialogPrimitive.DialogDescriptionProps
+export type DialogDescriptionProps = BaseDialogDescriptionProps
 
 export const DialogDescription = ({ className, ...props }: DialogDescriptionProps): JSX.Element => (
-  <DialogPrimitive.Description className={cn(dialogDescription, className)} {...props} />
+  <BaseDialogDescription className={cn(dialogDescription, className)} {...props} />
 )
 
 DialogDescription.displayName = 'DialogDescription'

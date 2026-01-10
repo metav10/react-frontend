@@ -9,13 +9,16 @@
 
 ## Quick Context
 
-**Project Type**: React 19 + TypeScript (strict) + Vanilla Extract + Radix UI  
+**Project Type**: React 19 + TypeScript (strict) + Vanilla Extract + Base UI + Lucide Icons  
 **Build Tool**: Vite  
 **Package Manager**: Bun  
 **Routing**: React Router 7  
+**Icons**: Lucide React (tree-shakeable, modern)
 **Styling**: Vanilla Extract (NO Tailwind, NO .css files)
 
-**Key Philosophy**: Enforced architectural patterns + AI-powered validation + Pre-commit automation
+**Key Philosophy**: Enforced architectural patterns + AI-powered validation + Pre-commit automation + Centralized external components
+
+**Important**: All external UI components and icons are imported from `@/lib/external-components` for easy library swapping
 
 ---
 
@@ -23,14 +26,41 @@
 
 **IMPORTANT**: This project's value is in its **structure and patterns**, not specific libraries. Technologies can be swapped while preserving architectural rules.
 
+### Centralized External Components Pattern
+
+**IMPORTANT**: This project uses a centralized import system for external libraries.
+
+**File**: `src/lib/external-components.ts`
+
+**Purpose**: Single source of truth for all external UI components and libraries
+
+**Usage**:
+
+```typescript
+// ❌ DON'T import directly from packages
+import { Link } from 'react-router-dom'
+import * as Dialog from '@base-ui-components/react/Dialog'
+
+// ✅ DO import from centralized file
+import { Link, DialogRoot, DialogBackdrop } from '@/lib/external-components'
+```
+
+**Benefits**:
+
+- Easy library replacement (edit one file to swap libraries)
+- Consistent APIs across codebase
+- Better tree-shaking and bundle optimization
+- Clear dependency management
+
 ### When User Requests Technology Changes
 
-If user wants to replace tech stack (e.g., Vanilla Extract → Tailwind, Radix → Material-UI):
+If user wants to replace tech stack (e.g., Vanilla Extract → Tailwind, Base UI → Material-UI):
 
 1. **Read these files first**:
    - `README.md` - Understand patterns and principles
    - `AI_README.md` - Understand structure
    - `.cursor/RULES.md` - Understand architectural rules
+   - `src/lib/external-components.ts` - Current external dependencies
 
 2. **Preserve these patterns** (technology-agnostic):
    - Folder structure (ui/common/features/layouts)
@@ -40,9 +70,13 @@ If user wants to replace tech stack (e.g., Vanilla Extract → Tailwind, Radix �
    - Import order (React → External → Internal → Relative → Styles)
    - Component extraction rules (>15 lines, duplicates)
    - PATHS constant for routes
+   - Centralized external components pattern
    - Pre-commit validation approach
 
 3. **Update these files**:
+   - `src/lib/external-components.ts` - Update exports to new library
+   - `src/components/ui/*` - Update wrapper components
+   - `package.json` - Update dependencies
    - `README.md` - Tech stack section and examples
    - `AI_README.md` - Patterns and templates
    - `.cursor/RULES.md` - Technology-specific rules
@@ -233,13 +267,15 @@ export const HOME_FEATURES = [...]
 ### PATHS Constant (ESLint: warn)
 
 ```typescript
-// ❌ WRONG: Hardcoded paths
+// ❌ WRONG: Hardcoded paths and direct imports
+import { Link } from 'react-router-dom'
 <Link to="/about">About</Link>           // Warn
 <Route path="/about" />                  // Warn
 navigate('/about')                       // Warn
 
-// ✅ CORRECT: Use PATHS constant
+// ✅ CORRECT: Use PATHS constant and centralized imports
 import { PATHS } from '@/constants/paths'
+import { Link } from '@/lib/external-components'
 
 <Link to={PATHS.ABOUT}>About</Link>
 <Route path={PATHS.ABOUT} />

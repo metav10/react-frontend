@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom'
-
 import { Button } from '@/components/ui'
 import { PATHS } from '@/constants/paths'
+import { Link } from '@/lib/external-components'
 
 import * as styles from './Navigation.css'
 
