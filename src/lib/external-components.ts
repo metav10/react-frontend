@@ -69,26 +69,34 @@ export type {
 // Base UI - Dialog Component (Headless UI Primitives)
 // ============================================================================
 
-// Note: Base UI Dialog will be implemented in the Dialog component wrapper
-// We export the primitives here for direct use if needed
-export {
-  Dialog as DialogRoot,
-  DialogBackdrop,
-  DialogClose,
-  DialogDescription,
-  DialogPopup,
-  DialogTitle,
-  DialogTrigger,
-} from '@base-ui/react/dialog'
+// Note: Base UI exports Dialog as a namespace with subcomponents
+// We import the namespace and re-export individual components for consistency
+// Documentation: https://base-ui.com/react/components/dialog
 
+import { Dialog } from '@base-ui/react/dialog'
+
+// Re-export Dialog subcomponents with our naming convention
+export const DialogRoot = Dialog.Root
+export const DialogBackdrop = Dialog.Backdrop
+export const DialogClose = Dialog.Close
+export const DialogDescription = Dialog.Description
+export const DialogPopup = Dialog.Popup
+export const DialogTitle = Dialog.Title
+export const DialogTrigger = Dialog.Trigger
+export const DialogPortal = Dialog.Portal
+export const DialogViewport = Dialog.Viewport
+
+// Re-export type-only imports
 export type {
   DialogBackdropProps,
   DialogCloseProps,
   DialogDescriptionProps,
   DialogPopupProps,
-  DialogProps as DialogRootProps,
+  DialogPortalProps,
+  DialogRootProps,
   DialogTitleProps,
   DialogTriggerProps,
+  DialogViewportProps,
 } from '@base-ui/react/dialog'
 
 // ============================================================================

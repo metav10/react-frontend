@@ -56,6 +56,42 @@ import { Link, DialogRoot, DialogBackdrop } from '@/lib/external-components'
 
 If user wants to replace tech stack (e.g., Vanilla Extract → Tailwind, Base UI → Material-UI):
 
+#### CRITICAL: Always Verify Library Documentation First
+
+**BEFORE making any changes, you MUST:**
+
+1. **Research the target library's official documentation**
+   - Search for: "[Library Name] official documentation [current year]"
+   - Read the "Getting Started" and "API Reference" sections
+   - Find specific component documentation (e.g., "Base UI Dialog documentation")
+   - Look for migration guides if available
+
+2. **Verify actual package exports**
+
+   ```bash
+   # Check runtime exports
+   node -e "const pkg = require('package-name'); console.log(Object.keys(pkg))"
+
+   # Check TypeScript definitions
+   cat node_modules/package-name/dist/index.d.ts
+   cat node_modules/package-name/[component]/index.d.ts
+   ```
+
+3. **Test import patterns in isolation**
+   - Create a test file to verify imports work
+   - Check namespace vs named exports (e.g., `Dialog.Root` vs `DialogRoot`)
+   - Verify type-only vs runtime exports
+   - Test with TypeScript's `verbatimModuleSyntax` if enabled
+
+4. **Document API differences**
+   - Prop name changes (e.g., `open` vs `isOpen`, `children` vs `content`)
+   - Structural changes (e.g., `Dialog.Root` vs `Dialog`, `Dialog.Popup` vs `DialogContent`)
+   - New required props or removed props
+   - Behavior changes (modal behavior, animation API, event handlers)
+   - Component composition differences (e.g., `Portal` requirements)
+
+#### Migration Process
+
 1. **Read these files first**:
    - `README.md` - Understand patterns and principles
    - `AI_README.md` - Understand structure
@@ -74,16 +110,64 @@ If user wants to replace tech stack (e.g., Vanilla Extract → Tailwind, Base UI
    - Pre-commit validation approach
 
 3. **Update these files**:
-   - `src/lib/external-components.ts` - Update exports to new library
-   - `src/components/ui/*` - Update wrapper components
+   - `src/lib/external-components.ts` - Update exports to new library (VERIFY IMPORTS WORK!)
+   - `src/components/ui/*` - Update wrapper components to match new API
    - `package.json` - Update dependencies
-   - `README.md` - Tech stack section and examples
-   - `AI_README.md` - Patterns and templates
+   - `README.md` - Tech stack section, examples, and add migration notes
+   - `AI_README.md` - Patterns, templates, and migration lessons learned
    - `.cursor/RULES.md` - Technology-specific rules
    - `.eslint/CUSTOM_RULES_SUMMARY.md` - If rules change
    - Custom ESLint rules in `.eslint/rules/` - If needed
 
-4. **Provide migration guide** for existing components
+4. **Validation checklist**:
+   - [ ] Run `bun run lint` - No linting errors
+   - [ ] Run `bun run type-check` - No TypeScript errors
+   - [ ] Run `bun run build` - Production build succeeds
+   - [ ] Run `bun run dev` - Development server starts (watch terminal for TypeScript errors)
+   - [ ] **Run `bun run cursor:fix` in a loop until clean**
+     - This command runs `cursor:validate:fix` twice automatically
+     - Check results after each run
+     - If errors still found, run `cursor:fix` again
+     - Repeat until "No errors found"
+     - **Critical**: AI fixes can introduce new issues - loop until validation is completely clean
+   - [ ] Manual testing - All interactive features work
+   - [ ] Accessibility testing - Keyboard navigation, screen readers
+   - [ ] Edge case testing - Rapid interactions, nested components
+
+5. **Provide migration guide** for existing components
+
+#### Real-World Example: Base UI Dialog Migration
+
+**What we assumed (WRONG):**
+
+```typescript
+// ❌ This doesn't work - Base UI exports differently than Radix UI
+import { Dialog, DialogBackdrop, DialogClose } from '@base-ui/react/dialog'
+```
+
+**What we discovered by checking documentation:**
+
+```typescript
+// ✅ Base UI exports Dialog as a namespace
+import { Dialog } from '@base-ui/react/dialog'
+// Components: Dialog.Root, Dialog.Backdrop, Dialog.Popup, Dialog.Portal, etc.
+
+// ✅ Correct implementation in external-components.ts
+import { Dialog } from '@base-ui/react/dialog'
+export const DialogRoot = Dialog.Root
+export const DialogBackdrop = Dialog.Backdrop
+export const DialogPopup = Dialog.Popup
+export const DialogPortal = Dialog.Portal
+// etc.
+```
+
+**Key lessons:**
+
+- Never assume new library has same API as old library
+- Always check official documentation BEFORE coding
+- Verify TypeScript type exports vs runtime exports
+- Test imports work before implementing across codebase
+- Document differences for future reference
 
 **Example prompt structure user may provide:**
 
@@ -93,6 +177,8 @@ Replace [Technology X] with [Technology Y] while:
 - Maintaining naming conventions
 - Keeping validation system
 - Updating documentation
+
+IMPORTANT: Research [Technology Y] documentation first and verify all imports work!
 ```
 
 ---
@@ -142,8 +228,11 @@ src/
 │   └── layouts/               # Layout components (nav, header, footer)
 ├── pages/
 │   └── [page-name]/           # lowercase-kebab-case
-│       ├── [Page].page.tsx           # PascalCase.page.tsx
-│       ├── [Page].page.css.ts        # Colocated styles
+│       ├── [Page].page.tsx                # PascalCase.tsx
+│       ├── [Page].page.css.ts             # Colocated styles
+│       ├── [section-name]/           # Page sections
+│       │   ├── [SectionName].tsx     # PascalCase.tsx
+│       │   └── [SectionName].css.ts
 │       ├── [section]/                # Flat structure (no sections/ wrapper)
 │       │   ├── [Section].tsx
 │       │   ├── [Section].css.ts

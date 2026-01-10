@@ -117,6 +117,7 @@ import { Link, DialogRoot, DialogBackdrop } from '@/lib/external-components'
 **Benefits:**
 
 - **Easy library swaps** - Change Base UI to another library by editing one file
+- **Verified compatibility** - Ensures all imports work correctly with the library's API
 - **Consistent APIs** - Wrapper components maintain the same interface
 - **Better imports** - Clean, organized imports across the codebase
 - **Tree-shaking** - Re-exports enable better dead code elimination
@@ -177,6 +178,114 @@ bun run dev
 ```
 
 **4. Update your custom ESLint rules** if needed (in `.eslint/rules/`)
+
+### Library Migration Validation Checklist
+
+When migrating to a new UI library or external dependency, **always verify the library's actual API** before implementing:
+
+#### Pre-Migration Steps:
+
+1. **Read Official Documentation**
+   - Visit the library's official documentation website
+   - Focus on the specific components/features you're migrating
+   - Look for "Getting Started" and "API Reference" sections
+   - Check for migration guides if available
+
+2. **Verify Package Exports**
+
+   ```bash
+   # Check what's actually exported from the package
+   node -e "const pkg = require('package-name'); console.log(Object.keys(pkg))"
+
+   # For TypeScript, check the .d.ts files
+   cat node_modules/package-name/dist/index.d.ts
+   ```
+
+3. **Test Import Patterns**
+   - Create a test file to verify imports work
+   - Check if components are exported as namespace or named exports
+   - Verify type exports are separate from runtime exports
+   - Test with TypeScript's `verbatimModuleSyntax` if enabled
+
+4. **Compare API Differences**
+   - Document prop name changes (e.g., `open` vs `isOpen`)
+   - Note structural changes (e.g., `Dialog.Root` vs `Dialog`)
+   - Identify new required props or removed props
+   - Check for behavior changes (modal, animations, etc.)
+
+#### Example: Base UI Dialog Migration
+
+When we migrated from Radix UI to Base UI Dialog, we discovered:
+
+```typescript
+// ❌ WRONG - This doesn't work with Base UI
+import { Dialog, DialogBackdrop } from '@base-ui/react/dialog'
+
+// ✅ CORRECT - Base UI exports Dialog as a namespace
+import { Dialog } from '@base-ui/react/dialog'
+// Then use: Dialog.Root, Dialog.Backdrop, Dialog.Popup, etc.
+
+// ✅ BEST - Re-export in external-components.ts for consistency
+import { Dialog } from '@base-ui/react/dialog'
+export const DialogRoot = Dialog.Root
+export const DialogBackdrop = Dialog.Backdrop
+// ... etc
+```
+
+**Key Differences Found:**
+
+- Base UI uses `Dialog.Root` instead of `Dialog`
+- Base UI uses `Dialog.Popup` instead of `DialogContent`
+- Base UI requires `Dialog.Portal` for proper rendering
+- Type exports are separate from runtime exports
+
+#### Post-Migration Validation:
+
+1. **Run All Checks**
+
+   ```bash
+   bun run lint          # Check for linting errors
+   bun run type-check    # Verify TypeScript types
+   bun run build         # Ensure production build works
+   bun run dev           # Test in development mode
+   ```
+
+2. **Run AI Validation Fix Loop**
+
+   ```bash
+   # Runs cursor:validate:fix twice automatically
+   bun run cursor:fix
+
+   # If still showing errors, run again until clean
+   bun run cursor:fix
+   # Repeat until output shows "No errors found"
+   ```
+
+   **Why loop?** The AI fix may introduce new issues or only fix some problems. The `cursor:fix` command runs the validation twice automatically, but you may need to run it multiple times until validation is completely clean.
+
+3. **Manual Testing**
+   - Test all interactive features (open, close, animations)
+   - Verify keyboard navigation (Escape, Tab, etc.)
+   - Check accessibility (screen reader, focus management)
+   - Test edge cases (nested dialogs, rapid open/close, etc.)
+
+4. **Update Documentation**
+   - Update `src/lib/external-components.ts` with correct imports
+   - Document any API differences in comments
+   - Update README.md with migration notes
+   - Update AI_README.md with new patterns
+   - Update .cursor/RULES.md if architectural changes needed
+
+#### Common Migration Pitfalls:
+
+- ❌ Assuming the new library has the same API as the old one
+- ❌ Not checking TypeScript type exports vs runtime exports
+- ❌ Forgetting to test with `verbatimModuleSyntax` enabled
+- ❌ Not reading the official documentation thoroughly
+- ❌ Skipping manual testing of interactive features
+- ❌ Not updating wrapper components to match new API
+
+**Remember**: Always verify the library's actual implementation, not assumptions based on the previous library!
 
 ### What Should Stay the Same
 

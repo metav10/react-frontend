@@ -16,7 +16,7 @@ VALIDATION_EXIT=$?
 
 # Run cursor:validate for AI-powered deep validation
 echo "🤖 Running AI validation (cursor:validate)..."
-bun run cursor:validate
+bun run cursor:fix
 CURSOR_EXIT=$?
 
 # Check if any validation failed

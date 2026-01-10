@@ -78,15 +78,14 @@ import * as styles from './Button.css'
 **Blocks:** `.css`, `.scss`, `.sass`, `.less` files  
 **Requires:** `.css.ts` with vanilla-extract
 
-### 7. ✅ `file-naming-convention` (Warning)
+### 8. ✅ `file-naming-convention` (Warning)
 
 **File:** `.eslint/rules/file-naming-convention.cjs`  
 **Enforces:** Proper naming conventions
 
-- **Components:** PascalCase (`Button.tsx`)
-- **Hooks:** camelCase with `use` prefix (`useAuth.ts`)
-- **Utils:** camelCase (`formatDate.ts`)
-- **Pages:** PascalCase with `.page.tsx` (`Home.page.tsx`)
+- **Components:** PascalCase (`Button.tsx`, `Dialog.tsx`)
+- **Hooks:** camelCase with `use` prefix (`useAuth.ts`, `useLocalStorage.ts`)
+- **Utils:** camelCase (`formatDate.ts`, `apiClient.ts`)
 
 ## Integration
 
@@ -117,7 +116,7 @@ export default [
 
 ## Coverage from RULES.md
 
-### ✅ Covered by Custom Rules (7 rules)
+### ✅ Covered by Custom Rules (7 rules active)
 
 1. ✅ No inline styles
 2. ✅ No hardcoded colors
@@ -129,19 +128,19 @@ export default [
 
 ### ✅ Covered by Existing ESLint Plugins
 
-8. ✅ No default exports (`import/no-default-export`)
-9. ✅ Import order (`import/order`)
-10. ✅ TypeScript strict mode (`typescript-eslint`)
-11. ✅ React hooks rules (`react-hooks`)
-12. ✅ Accessibility (`jsx-a11y`)
-13. ✅ Unused imports (`unused-imports`)
-14. ✅ Code formatting (`prettier`)
+- ✅ No default exports (`import/no-default-export`)
+- ✅ Import order (`import/order`)
+- ✅ TypeScript strict mode (`typescript-eslint`)
+- ✅ React hooks rules (`react-hooks`)
+- ✅ Accessibility (`jsx-a11y`)
+- ✅ Unused imports (`unused-imports`)
+- ✅ Code formatting (`prettier`)
 
 ### ⚠️ Requires Manual/Script Validation
 
-15. ⚠️ Folder structure (lowercase kebab-case) - `.cursor/validate-rules.js`
-16. ⚠️ Extractable components detection - `.cursor/scripts/check-extractable-components.js`
-17. ⚠️ Theme token usage for fonts/radii - `.cursor/validate-rules.js`
+9. ⚠️ Folder structure (lowercase kebab-case) - `.cursor/validate-rules.js`
+10. ⚠️ Extractable components detection - `.cursor/scripts/check-extractable-components.js`
+11. ⚠️ Theme token usage for fonts/radii - `.cursor/validate-rules.js`
 
 ## Pre-commit Flow
 
@@ -256,9 +255,11 @@ rules: {
 
 ## Status
 
-✅ **All 7 custom rules created**  
+✅ **7 custom rules created (1 disabled)**  
 ✅ **Integrated into ESLint config**  
 ✅ **Documented with examples**  
 ✅ **Ready for use**
+
+**Active Rules:** 7 enabled, 1 disabled (`props-naming-convention`)
 
 Run `bun run lint` to test!

@@ -13,28 +13,18 @@ import * as styles from './DialogDemo.css'
 export const DialogDemo = () => {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="md">
-          Open Dialog
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" size="md" />}>Open Dialog</DialogTrigger>
       <DialogContent>
-        <DialogTitle>Radix Dialog Example</DialogTitle>
+        <DialogTitle>Base UI Dialog Example</DialogTitle>
         <DialogDescription>
-          This is a dialog built with Radix UI primitives and styled with vanilla-extract. It
+          This is a dialog built with Base UI primitives and styled with vanilla-extract. It
           includes animations, accessibility features, and is fully customizable.
         </DialogDescription>
         <div className={styles.actions}>
-          <DialogClose asChild>
-            <Button variant="primary" size="sm" fullWidth>
-              Confirm
-            </Button>
+          <DialogClose render={<Button variant="primary" size="sm" fullWidth />}>
+            Confirm
           </DialogClose>
-          <DialogClose asChild>
-            <Button variant="ghost" size="sm" fullWidth>
-              Cancel
-            </Button>
-          </DialogClose>
+          <DialogClose render={<Button variant="ghost" size="sm" fullWidth />}>Cancel</DialogClose>
         </div>
       </DialogContent>
     </Dialog>

@@ -5,6 +5,7 @@ import {
   DialogClose as BaseDialogClose,
   DialogDescription as BaseDialogDescription,
   DialogPopup,
+  DialogPortal,
   DialogRoot,
   DialogTitle as BaseDialogTitle,
   DialogTrigger as BaseDialogTrigger,
@@ -50,7 +51,7 @@ export const DialogContent = ({
   showClose = true,
   ...props
 }: DialogContentProps): JSX.Element => (
-  <>
+  <DialogPortal>
     <DialogOverlay />
     <DialogPopup className={cn(dialogContent, className)} {...props}>
       {children}
@@ -60,7 +61,7 @@ export const DialogContent = ({
         </BaseDialogClose>
       )}
     </DialogPopup>
-  </>
+  </DialogPortal>
 )
 
 DialogContent.displayName = 'DialogContent'

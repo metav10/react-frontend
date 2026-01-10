@@ -17,6 +17,7 @@
     "cursor": "./scripts/cursor.sh",
     "cursor:validate": "bun run cursor .cursor/prompts/validate-code.md validation",
     "cursor:validate:fix": "bun run cursor .cursor/prompts/fix-violations.md fix",
+    "cursor:fix": "bun run cursor:validate && bun run cursor:validate:fix",
     "cursor:validate:cleanup": "node .cursor/scripts/cleanup-validation-results.js"
   },
   "dependencies": {
@@ -57,12 +58,14 @@
     "prettier": "^3.7.4",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.52.0",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "vite-plugin-checker": "^0.12.0"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
       "eslint --fix",
-      "prettier --write"
+      "prettier --write",
+      "bash -c 'tsc --noEmit'"
     ],
     "*.{json,css,md}": [
       "prettier --write"

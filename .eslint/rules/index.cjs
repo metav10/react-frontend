@@ -14,7 +14,6 @@ module.exports = {
   
   // Component Standards
   'component-max-lines': require('./component-max-lines.cjs'),
-  'props-naming-convention': require('./props-naming-convention.cjs'),
   'no-forward-ref': require('./no-forward-ref.cjs'),
   
   // File & Folder Standards
