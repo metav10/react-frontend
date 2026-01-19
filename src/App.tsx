@@ -1,7 +1,6 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-
 import { Navigation } from '@/components/layouts/navigation'
 import { PATHS } from '@/constants/paths'
+import { BrowserRouter, Route, Routes } from '@/lib/external-components'
 import { About } from '@/pages/about'
 import { Home } from '@/pages/home'
 

@@ -27,7 +27,8 @@ module.exports = {
     const filename = context.getFilename()
     
     // Only check component files
-    if (!filename.match(/\.(tsx|jsx)$/) || filename.includes('.page.')) {
+    // Exclude: main.tsx (app entry point imports global styles)
+    if (!filename.match(/\.(tsx|jsx)$/) || filename.endsWith('main.tsx')) {
       return {}
     }
 

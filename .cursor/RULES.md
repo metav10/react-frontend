@@ -85,8 +85,8 @@ src/
 ### Rules
 
 - ✅ **All folders are lowercase kebab-case** (e.g., `button/`, `dialog/`, `demo-buttons/`, `user-profile/`)
-- ✅ **Component files are PascalCase** (e.g., `Button.tsx`, `Dialog.tsx`)
-- ✅ **Page files use `.page.tsx` suffix** (e.g., `Home.page.tsx`, `About.page.tsx`)
+- ✅ **Component files are PascalCase** (e.g., `Button.tsx`, `Dialog.tsx`, `Counter.tsx`)
+- ✅ **Page files are PascalCase** (e.g., `Home.page.tsx`, `About.page.tsx`)
 - ✅ **Prefer flat folder structure** - Avoid nested folders unless absolutely necessary (e.g., no `sections/` wrapper folder)
 - ✅ **Styles MUST be colocated** with components/pages (`Button.tsx` + `Button.css.ts`)
 - ✅ **Use barrel exports** (`index.ts`) for clean imports
@@ -193,20 +193,146 @@ export type { ComponentProps }
 // 1. React imports
 import { useState } from 'react'
 
-// 2. External libraries (node_modules)
+// 2. External libraries - UI components & routing (via centralized file)
+import { Link, DialogRoot } from '@/lib/external-components'
+
+// 3. External libraries - other packages (node_modules)
 import { useQuery } from '@tanstack/react-query'
 
-// 3. Internal aliases (@/...)
+// 4. Internal aliases (@/...)
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 
-// 4. Relative imports (./..., ../...)
+// 5. Relative imports (./..., ../...)
 import { helper } from './utils'
 import { config } from '../config'
 
-// 5. Style imports (LAST)
+// 6. Style imports (ALWAYS LAST)
 import * as styles from './Component.css'
 ```
+
+**IMPORTANT**: Always import external UI components and routing from `@/lib/external-components`, not directly from npm packages.
+
+### Centralized External Components Pattern
+
+All external UI libraries, routing components, and icons MUST be imported through `@/lib/external-components.ts`:
+
+**Why:**
+
+- Single source of truth for external dependencies
+- Easy library swapping (edit one file to replace libraries)
+- Ensures imports are verified to work with library's actual API
+- Consistent naming across codebase
+- Better tree-shaking and bundle optimization
+
+**Rules:**
+
+- ✅ Import ALL external UI components from `@/lib/external-components`
+- ✅ Import routing components (Link, Navigate, etc.) from `@/lib/external-components`
+- ✅ Import icons from `@/lib/external-components`
+- ❌ NEVER import directly from `react-router-dom`, `@base-ui/react`, `lucide-react`, etc.
+- ✅ When adding new external components, add them to `@/lib/external-components.ts` first
+- ✅ Verify imports work correctly by checking library documentation and testing
+
+**Example:**
+
+```typescript
+// ❌ BAD - Direct imports from packages
+import { Link } from 'react-router-dom'
+import { Dialog } from '@base-ui/react/dialog'
+import { X } from 'lucide-react'
+
+// ✅ GOOD - Centralized imports
+import { Link, DialogRoot, DialogBackdrop, X } from '@/lib/external-components'
+```
+
+### Library Migration Guidelines
+
+When updating or migrating external libraries (e.g., Radix UI → Base UI):
+
+**CRITICAL STEPS:**
+
+1. **Research library documentation FIRST**
+   - Read official documentation for the new library
+   - Check API reference for specific components
+   - Look for migration guides
+   - Verify import patterns and component structure
+
+2. **Verify package exports**
+
+   ```bash
+   # Check what's actually exported
+   node -e "const pkg = require('package-name'); console.log(Object.keys(pkg))"
+
+   # Check TypeScript definitions
+   cat node_modules/package-name/dist/index.d.ts
+   ```
+
+3. **Test imports in isolation**
+   - Create a test file to verify imports work
+   - Check for namespace exports (e.g., `Dialog.Root`) vs named exports
+   - Verify type-only exports vs runtime exports
+   - Test with TypeScript `verbatimModuleSyntax` if enabled
+
+4. **Update `src/lib/external-components.ts`**
+   - Import from correct path
+   - Handle namespace exports correctly
+   - Re-export with consistent naming convention
+   - Export types separately if needed
+
+5. **Update wrapper components**
+   - Modify `src/components/ui/*` to match new API
+   - Maintain same external interface for consumers
+   - Update prop mappings if API changed
+
+6. **Validate thoroughly**
+   - Run `bun run lint` - Check for linting errors
+   - Run `bun run type-check` - Verify TypeScript types
+   - Run `bun run build` - Ensure production build works
+   - Run `bun run dev` - Test in development (watch terminal for TypeScript errors)
+   - **Run `bun run cursor:fix` in a loop until clean**
+     ```bash
+     # Runs validation fix twice automatically
+     bun run cursor:fix
+     # If still showing errors, run again
+     bun run cursor:fix
+     # Repeat until "No errors found"
+     ```
+     **Why loop?** AI fixes may introduce new issues or only partially fix problems. The `cursor:fix` command runs validation twice automatically, but may need multiple runs until completely clean.
+   - Manual testing - Test all interactive features
+   - Accessibility testing - Keyboard navigation, screen readers
+
+7. **Update documentation**
+   - Document API differences in comments
+   - Update README.md with migration notes
+   - Update AI_README.md with lessons learned
+   - Update this file if architectural changes needed
+
+**Example: Base UI Dialog Migration**
+
+```typescript
+// ❌ WRONG - Assumed it worked like Radix UI
+import { Dialog, DialogBackdrop } from '@base-ui/react/dialog'
+
+// ✅ CORRECT - Checked documentation, Base UI uses namespace
+import { Dialog } from '@base-ui/react/dialog'
+
+// Re-export with our naming convention
+export const DialogRoot = Dialog.Root
+export const DialogBackdrop = Dialog.Backdrop
+export const DialogPopup = Dialog.Popup
+export const DialogPortal = Dialog.Portal
+// ... etc
+```
+
+**Common Migration Mistakes:**
+
+- ❌ Assuming new library has same API as old library
+- ❌ Not checking TypeScript type exports vs runtime exports
+- ❌ Skipping documentation research
+- ❌ Not testing imports before implementing across codebase
+- ❌ Forgetting to update wrapper components
+- ❌ Not validating interactive features work correctly
 
 ### Export Rules
 
@@ -218,15 +344,49 @@ import * as styles from './Component.css'
 ### Path Aliases
 
 - ✅ **Always use `@/` alias** for internal imports
+- ✅ **Always import external components from `@/lib/external-components`**
 - ❌ Don't use relative paths for cross-directory imports
+- ❌ Don't import UI components directly from npm packages
 
 ```typescript
-// ✅ Good
+// ✅ Good - Internal imports with alias
 import { Button } from '@/components/ui/Button'
 
-// ❌ Bad
+// ✅ Good - External components via centralized file
+import { Link, DialogRoot } from '@/lib/external-components'
+
+// ❌ Bad - Relative paths
 import { Button } from '../../../components/ui/Button'
+
+// ❌ Bad - Direct external imports (bypass centralized file)
+import { Link } from 'react-router-dom'
+import * as Dialog from '@base-ui-components/react/Dialog'
 ```
+
+### Centralized External Components
+
+**All external UI components and routing must be imported from `@/lib/external-components`.**
+
+**Location:** `src/lib/external-components.ts`
+
+**Purpose:**
+
+- Single source of truth for external dependencies
+- Easy library replacement (edit one file to swap libraries)
+- Consistent APIs across the codebase
+- Better tree-shaking and bundle optimization
+
+**Examples of what's centralized:**
+
+- React Router components (Link, Route, Routes, BrowserRouter, useNavigate, etc.)
+- Base UI primitives (Dialog, Popover, Tooltip, etc.)
+- Icons (from @radix-ui/react-icons)
+
+**When to add to centralized file:**
+
+- Adding a new external UI library
+- Adding routing utilities
+- Adding commonly-used external components
 
 ---
 
@@ -282,20 +442,22 @@ const data: any = await fetchUser()
 
 ### Routing with PATHS Constant
 
-**Always use the centralized PATHS constant for routes:**
+**Always use the centralized PATHS constant for routes and import routing components from the centralized file:**
 
 ```typescript
-// ❌ Bad - Hardcoded paths (typos, hard to refactor)
+// ❌ Bad - Hardcoded paths and direct imports
+import { Link } from 'react-router-dom'
 <Link to="/about">About</Link>
 <Route path="/about" element={<About />} />
-<navigate('/about')
+navigate('/about')
 
-// ✅ Good - Use PATHS constant
+// ✅ Good - Use PATHS constant and centralized imports
 import { PATHS } from '@/constants/paths'
+import { Link } from '@/lib/external-components'
 
 <Link to={PATHS.ABOUT}>About</Link>
 <Route path={PATHS.ABOUT} element={<About />} />
-<navigate(PATHS.ABOUT)
+navigate(PATHS.ABOUT)
 ```
 
 **Location:** `src/constants/paths.ts`
@@ -546,8 +708,8 @@ import { FeatureList } from '@/components/common'
 
 ### Page-Specific Guidelines
 
-- ✅ **Main page file MUST be named `[PageName].page.tsx`** (e.g., `Home.page.tsx`)
-- ✅ **Create `[PageName].page.css.ts`** for page-level styles (no inline sprinkles)
+- ✅ **Page files use PascalCase** (e.g., `Home.tsx`, `About.tsx`, `Counter.tsx`)
+- ✅ **Create `[PageName].css.ts`** for page-level styles (no inline sprinkles)
 - ✅ **Extract sections if page > 100 lines** into `sections/` folder
 - ✅ **Colocate section styles** with section components (`Counter.tsx` + `Counter.css.ts`)
 - ✅ **Use sections pattern** for complex pages with multiple logical blocks

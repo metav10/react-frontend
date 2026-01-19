@@ -70,10 +70,20 @@ Understanding the tech stack helps you know what tools are at your disposal:
 - **React 19** - Latest React with modern features (no legacy patterns)
 - **TypeScript** (strict mode) - Type safety throughout, catching errors at compile time
 - **Vanilla Extract** - CSS-in-TypeScript with type-safe styles (not Tailwind)
-- **Radix UI** - Unstyled, accessible UI primitives that we style ourselves
+- **Base UI** - Headless, accessible UI primitives from MUI team (unstyled components)
+- **Lucide React** - Modern, tree-shakeable icon library (1000+ icons)
 - **React Router 7** - Modern routing with data loading
 - **Vite** - Lightning-fast build tool and dev server
 - **Bun** - Fast JavaScript runtime and package manager
+
+### Centralized External Components
+
+All external UI components and libraries are imported from a single file (`src/lib/external-components.ts`), making it easy to:
+
+- **Swap libraries** - Replace Base UI with another library by editing one file
+- **Maintain consistency** - Single source of truth for external dependencies
+- **Improve tree-shaking** - Better bundle optimization
+- **Simplify upgrades** - Update library versions in one place
 
 ### Why Vanilla Extract Instead of Tailwind?
 
@@ -90,6 +100,27 @@ You might notice we use Vanilla Extract instead of Tailwind CSS. This is intenti
 While we've chosen specific technologies for this project, **you're not locked into them**. The real value of this setup is the **structure, patterns, and validation system** - not the specific libraries.
 
 Want to swap Vanilla Extract for Tailwind? Replace Radix UI with Material-UI? Use a different state management library? **You can!**
+
+### Centralized External Components Pattern
+
+This project uses a **centralized import pattern** for all external libraries. Instead of importing directly from packages, you import from `@/lib/external-components`:
+
+```typescript
+// ❌ DON'T do this
+import { Link } from 'react-router-dom'
+import * as Dialog from '@base-ui-components/react/Dialog'
+
+// ✅ DO this
+import { Link, DialogRoot, DialogBackdrop } from '@/lib/external-components'
+```
+
+**Benefits:**
+
+- **Easy library swaps** - Change Base UI to another library by editing one file
+- **Verified compatibility** - Ensures all imports work correctly with the library's API
+- **Consistent APIs** - Wrapper components maintain the same interface
+- **Better imports** - Clean, organized imports across the codebase
+- **Tree-shaking** - Re-exports enable better dead code elimination
 
 ### How to Safely Modify the Tech Stack
 
@@ -110,17 +141,19 @@ I want to modify the current project. Please:
    - File naming conventions
    - Colocated styles approach
    - Import/export patterns
+   - Centralized external components
    - Validation system
 
 3. Perform the following technology changes:
    - [List your changes, e.g., "Replace Vanilla Extract with Tailwind CSS"]
-   - [e.g., "Replace Radix UI with Material-UI"]
+   - [e.g., "Replace Base UI with Material-UI"]
    - [e.g., "Add Redux for state management"]
 
 4. Update the affected files while preserving:
    - Folder structure and naming conventions
    - Component organization patterns
    - Import order rules
+   - Centralized external components pattern
    - The validation system approach
 
 5. Update these core documentation files to reflect the changes:
@@ -128,6 +161,7 @@ I want to modify the current project. Please:
    - AI_README.md (styling patterns and templates)
    - .cursor/RULES.md (styling standards section)
    - .eslint/CUSTOM_RULES_SUMMARY.md (if ESLint rules need updates)
+   - src/lib/external-components.ts (update exports)
 
 6. Provide a migration guide for existing components.
 ```
@@ -145,6 +179,114 @@ bun run dev
 
 **4. Update your custom ESLint rules** if needed (in `.eslint/rules/`)
 
+### Library Migration Validation Checklist
+
+When migrating to a new UI library or external dependency, **always verify the library's actual API** before implementing:
+
+#### Pre-Migration Steps:
+
+1. **Read Official Documentation**
+   - Visit the library's official documentation website
+   - Focus on the specific components/features you're migrating
+   - Look for "Getting Started" and "API Reference" sections
+   - Check for migration guides if available
+
+2. **Verify Package Exports**
+
+   ```bash
+   # Check what's actually exported from the package
+   node -e "const pkg = require('package-name'); console.log(Object.keys(pkg))"
+
+   # For TypeScript, check the .d.ts files
+   cat node_modules/package-name/dist/index.d.ts
+   ```
+
+3. **Test Import Patterns**
+   - Create a test file to verify imports work
+   - Check if components are exported as namespace or named exports
+   - Verify type exports are separate from runtime exports
+   - Test with TypeScript's `verbatimModuleSyntax` if enabled
+
+4. **Compare API Differences**
+   - Document prop name changes (e.g., `open` vs `isOpen`)
+   - Note structural changes (e.g., `Dialog.Root` vs `Dialog`)
+   - Identify new required props or removed props
+   - Check for behavior changes (modal, animations, etc.)
+
+#### Example: Base UI Dialog Migration
+
+When we migrated from Radix UI to Base UI Dialog, we discovered:
+
+```typescript
+// ❌ WRONG - This doesn't work with Base UI
+import { Dialog, DialogBackdrop } from '@base-ui/react/dialog'
+
+// ✅ CORRECT - Base UI exports Dialog as a namespace
+import { Dialog } from '@base-ui/react/dialog'
+// Then use: Dialog.Root, Dialog.Backdrop, Dialog.Popup, etc.
+
+// ✅ BEST - Re-export in external-components.ts for consistency
+import { Dialog } from '@base-ui/react/dialog'
+export const DialogRoot = Dialog.Root
+export const DialogBackdrop = Dialog.Backdrop
+// ... etc
+```
+
+**Key Differences Found:**
+
+- Base UI uses `Dialog.Root` instead of `Dialog`
+- Base UI uses `Dialog.Popup` instead of `DialogContent`
+- Base UI requires `Dialog.Portal` for proper rendering
+- Type exports are separate from runtime exports
+
+#### Post-Migration Validation:
+
+1. **Run All Checks**
+
+   ```bash
+   bun run lint          # Check for linting errors
+   bun run type-check    # Verify TypeScript types
+   bun run build         # Ensure production build works
+   bun run dev           # Test in development mode
+   ```
+
+2. **Run AI Validation Fix Loop**
+
+   ```bash
+   # Runs cursor:validate:fix twice automatically
+   bun run cursor:fix
+
+   # If still showing errors, run again until clean
+   bun run cursor:fix
+   # Repeat until output shows "No errors found"
+   ```
+
+   **Why loop?** The AI fix may introduce new issues or only fix some problems. The `cursor:fix` command runs the validation twice automatically, but you may need to run it multiple times until validation is completely clean.
+
+3. **Manual Testing**
+   - Test all interactive features (open, close, animations)
+   - Verify keyboard navigation (Escape, Tab, etc.)
+   - Check accessibility (screen reader, focus management)
+   - Test edge cases (nested dialogs, rapid open/close, etc.)
+
+4. **Update Documentation**
+   - Update `src/lib/external-components.ts` with correct imports
+   - Document any API differences in comments
+   - Update README.md with migration notes
+   - Update AI_README.md with new patterns
+   - Update .cursor/RULES.md if architectural changes needed
+
+#### Common Migration Pitfalls:
+
+- ❌ Assuming the new library has the same API as the old one
+- ❌ Not checking TypeScript type exports vs runtime exports
+- ❌ Forgetting to test with `verbatimModuleSyntax` enabled
+- ❌ Not reading the official documentation thoroughly
+- ❌ Skipping manual testing of interactive features
+- ❌ Not updating wrapper components to match new API
+
+**Remember**: Always verify the library's actual implementation, not assumptions based on the previous library!
+
 ### What Should Stay the Same
 
 Even when changing technologies, try to preserve these core principles:
@@ -159,16 +301,38 @@ Even when changing technologies, try to preserve these core principles:
 - ✅ **PATHS constant** - Centralized routes prevent typos
 - ✅ **Validation approach** - Pre-commit hooks and linting (adapt rules to your stack)
 
-### Example: Switching to Tailwind
+### Example: We Already Did This!
 
-If you wanted to switch from Vanilla Extract to Tailwind, you'd:
+This project originally used **Radix UI** and has been migrated to **Base UI** while preserving all patterns:
 
-1. Replace styling infrastructure (Vanilla Extract → Tailwind)
-2. Keep the component organization exactly the same
-3. Update the "no-inline-styles" rule to allow Tailwind classes
-4. Update the theme token rule to use Tailwind config
-5. Convert `.css.ts` files to Tailwind classes in components
-6. Update documentation to reflect Tailwind patterns
+**What Changed:**
+
+1. ✅ Replaced Radix UI packages with Base UI in `package.json`
+2. ✅ Created `src/lib/external-components.ts` for centralized imports
+3. ✅ Updated Dialog component to use Base UI primitives
+4. ✅ Changed all imports to use centralized file
+5. ✅ Updated documentation (this file!)
+
+**What Stayed the Same:**
+
+- ✅ Component organization (ui/common/features/layouts)
+- ✅ File naming conventions
+- ✅ Colocated styles approach
+- ✅ Dialog component's public API
+- ✅ All existing code that uses Dialog still works
+
+This is a perfect example of swapping technology while preserving architecture.
+
+### Example: Switching to Material UI
+
+If you wanted to switch from Base UI to Material UI, you'd:
+
+1. Update `src/lib/external-components.ts` to re-export Material UI components
+2. Update wrapper components in `src/components/ui/` to use Material UI primitives
+3. Keep the component organization exactly the same
+4. Keep the public APIs of your components unchanged
+5. Update styling to work with Material UI's approach
+6. Update documentation to reflect Material UI patterns
 
 The **structure** stays, the **implementation** changes.
 
@@ -350,16 +514,18 @@ export const PATHS = {
 
 ### Usage
 
-Always use the PATHS constant instead of hardcoded strings:
+Always use the PATHS constant instead of hardcoded strings, and import routing components from the centralized file:
 
 ```typescript
 // ❌ DON'T do this
+import { Link } from 'react-router-dom'
 <Link to="/about">About</Link>
 <Route path="/about" element={<About />} />
 navigate('/about')
 
 // ✅ DO this
 import { PATHS } from '@/constants/paths'
+import { Link } from '@/lib/external-components'
 
 <Link to={PATHS.ABOUT}>About</Link>
 <Route path={PATHS.ABOUT} element={<About />} />

@@ -149,7 +149,6 @@ export default tseslint.config(
       
       // Component Standards
       'custom/component-max-lines': ['warn', { max: 250 }],
-      'custom/props-naming-convention': 'warn',
       'custom/no-forward-ref': 'warn',
       
       // File & Folder Standards

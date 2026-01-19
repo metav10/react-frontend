@@ -4,7 +4,6 @@ export {
   DialogContent,
   DialogDescription,
   DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
   type DialogContentProps,

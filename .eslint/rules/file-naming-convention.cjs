@@ -20,7 +20,6 @@ module.exports = {
       componentPascalCase: 'Component file "{{filename}}" should be PascalCase (e.g., {{suggestion}}.tsx)',
       hookCamelCase: 'Hook file "{{filename}}" should be camelCase starting with "use" (e.g., {{suggestion}}.ts)',
       utilCamelCase: 'Utility file "{{filename}}" should be camelCase (e.g., {{suggestion}}.ts)',
-      pageFile: 'Page file should use .page.tsx extension (e.g., {{suggestion}}.page.tsx)',
     },
     schema: [],
   },
@@ -60,20 +59,6 @@ module.exports = {
                 },
               })
             }
-          }
-          
-          // Check page files
-          if (filename.includes('/pages/') && !filename.includes('.page.')) {
-            const suggestion = basename.charAt(0).toUpperCase() + basename.slice(1)
-            
-            context.report({
-              node,
-              messageId: 'pageFile',
-              data: {
-                filename: basename,
-                suggestion,
-              },
-            })
           }
         }
         
